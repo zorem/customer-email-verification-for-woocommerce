@@ -44,8 +44,10 @@ class CEV_Signup_Verification {
 		// Enqueue custom scripts and styles.
 		add_action('wp_enqueue_scripts', array($this, 'custom_enqueue_scripts'));
 
-		// Add OTP popup to the My Account page before the login form.
-		add_action('woocommerce_before_customer_login_form', array($this, 'add_otp_popup_to_my_account'));
+		// Print the OTP popup in the footer, not inside the login template, so a
+		// custom theme that drops the template hook or wraps it in a hidden
+		// container (tabs, off-canvas panel) cannot hide the popup.
+		add_action( 'wp_footer', array( $this, 'add_otp_popup_to_my_account' ), 5 );
 
 		// AJAX: Check if an email exists (unauthenticated users).
 		add_action('wp_ajax_nopriv_check_email_exists', array($this, 'check_email_exists'));
@@ -115,7 +117,8 @@ class CEV_Signup_Verification {
 			'ajax_url' => admin_url('admin-ajax.php'), // URL for AJAX requests.
 			'nonce' => wp_create_nonce('verify_otp_nonce'), // Nonce for security.
 			'loaderImage' => plugins_url('assets/images/Eclipse.svg', dirname(__FILE__)), // Use dirname(__FILE__) to get the correct path
-			'enableEmailVerification' => (bool) get_option('cev_enable_email_verification'), // Email verification toggle.
+			// Email verification toggle. Defaults to on, matching the settings screen, so a store that never saved settings is still protected.
+			'enableEmailVerification' => 1 === (int) get_option( 'cev_enable_email_verification', 1 ),
 			'password_setup_link_enabled' =>  get_option('woocommerce_registration_generate_password', 'no'), // Password setup option.
 
 			// Validation messages.
@@ -128,15 +131,28 @@ class CEV_Signup_Verification {
 			'cev_verified_success' => __( 'Your email is verified successfully.', 'customer-email-verification-for-woocommerce' ),
 			'cev_error_prefix' => __( 'Error:', 'customer-email-verification-for-woocommerce' ),
 			'cev_processing' => __( 'Please wait...', 'customer-email-verification-for-woocommerce' ),
+			'cev_send_failed' => __( 'We could not send the verification email. Please try again or contact us.', 'customer-email-verification-for-woocommerce' ),
+			'cev_popup_missing' => __( 'We sent you a verification code, but the code entry form could not be opened. Please reload the page and try again.', 'customer-email-verification-for-woocommerce' ),
 		));
 		
 	}
 	/**
-	 * Add OTP popup to the My Account page.
+	 * Print the OTP popup in the footer of pages that show the login/register form.
+	 *
+	 * Runs on wp_footer. The popup is needed for signed-out visitors on the My
+	 * Account page, or on any page where WooCommerce rendered the customer login
+	 * form (for example the [woocommerce_my_account] shortcode elsewhere).
 	 *
 	 * @since 1.0.0
 	 */
 	public function add_otp_popup_to_my_account() {
+		if ( is_user_logged_in() ) {
+			return;
+		}
+		$is_account_page = function_exists( 'is_account_page' ) && is_account_page();
+		if ( ! $is_account_page && ! did_action( 'woocommerce_before_customer_login_form' ) ) {
+			return;
+		}
 		// Include the OTP popup view template.
 		require_once woo_customer_email_verification()->get_plugin_path() . '/includes/views/cev_signup_popup.php';			
 	}
@@ -219,7 +235,7 @@ class CEV_Signup_Verification {
 		if (email_exists($email)) {
 			wp_send_json_success(array(
 				'exists'  => true,
-				'message' => __('An account with this email already exists.', 'customer-email-verification-for-woocommerce'),
+				'message' => __( 'An account with this email address already exists. Please use a different email or log in to your existing account.', 'customer-email-verification-for-woocommerce' ),
 			));
 		}
 		$errors = new WP_Error();		
@@ -231,7 +247,8 @@ class CEV_Signup_Verification {
 		if ( $errors->has_errors() ) {			
 			wp_send_json_success(array(
 				'validation' => false,
-				'message' => $errors->get_error_message(),
+				// Messages from other plugins may carry markup (links, <strong>); the front end renders it as HTML.
+				'message'    => wp_kses_post( $errors->get_error_message() ),
 			));
 		}
 		
@@ -327,8 +344,16 @@ class CEV_Signup_Verification {
 		}
 		$result = $this->send_verification_email_message( $recipient );
 
-		// Return result.
-		wp_send_json_success(array('email' => $result));
+		// Tell the customer when the email could not be sent, instead of
+		// letting the Register button reset with no explanation.
+		if ( ! $result ) {
+			wp_send_json_error( array(
+				'email'   => false,
+				'message' => __( 'We could not send the verification email. Please try again or contact us.', 'customer-email-verification-for-woocommerce' ),
+			) );
+		}
+
+		wp_send_json_success( array( 'email' => true ) );
 	}
 
 	/**

@@ -23,7 +23,12 @@ class WC_Customer_Email_Verification_Email_Common {
 	}
 
 	public function code_mail_sender( $email ) {
-				
+
+		// Never build or send a verification email without a valid recipient.
+		if ( ! is_email( $email ) ) {
+			return false;
+		}
+
 		$verification_pin = $this->generate_verification_pin();
 		$cev_initialise_customizer_settings = new cev_initialise_customizer_settings();		
 		
@@ -232,13 +237,68 @@ class WC_Customer_Email_Verification_Email_Common {
 	
 	public function cev_resend_email_link() {
 		$link = add_query_arg( array(
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL-safe encoding of an id for a verification link, not obfuscation.
-			'cev_redirect_limit_resend' => base64_encode( $this->wuev_user_id ),
+			'cev_redirect_limit_resend' => $this->get_resend_token( $this->wuev_user_id ),
 		), get_the_permalink( $this->wuev_myaccount_page_id ) );
 		$resend_confirmation_text = __( 'Resend confirmation email', 'customer-email-verification-for-woocommerce' );
-		$cev_resend_link          = '<a href="' . $link . '">' . $resend_confirmation_text . '</a>';
+		$cev_resend_link          = '<a href="' . esc_url( $link ) . '">' . esc_html( $resend_confirmation_text ) . '</a>';
 
 		return $cev_resend_link;
+	}
+
+	/**
+	 * Build the signed token used in "resend verification email" links.
+	 *
+	 * Format: "{user_id}-{hmac}". The HMAC is keyed with the site's secret
+	 * salts, so a visitor cannot forge a token for another user id.
+	 *
+	 * @param int $user_id User the resend link is for.
+	 * @return string Signed token, or an empty string for an invalid id.
+	 */
+	public function get_resend_token( $user_id ) {
+		$user_id = absint( $user_id );
+		if ( 0 === $user_id ) {
+			return '';
+		}
+		return $user_id . '-' . wp_hash( 'cev_resend|' . $user_id, 'nonce' );
+	}
+
+	/**
+	 * Validate a resend token built by get_resend_token().
+	 *
+	 * Tokens in the old unsigned format (base64 of the user id) are rejected.
+	 *
+	 * @param string $token Token from the request.
+	 * @return int User id when the signature matches, 0 otherwise.
+	 */
+	public function verify_resend_token( $token ) {
+		$token = (string) $token;
+		if ( 1 !== preg_match( '/^([0-9]+)-([a-f0-9]{32})$/', $token, $parts ) ) {
+			return 0;
+		}
+		$user_id = absint( $parts[1] );
+		if ( 0 === $user_id ) {
+			return 0;
+		}
+		$expected = wp_hash( 'cev_resend|' . $user_id, 'nonce' );
+		if ( ! hash_equals( $expected, $parts[2] ) ) {
+			return 0;
+		}
+		return $user_id;
+	}
+
+	/**
+	 * Whether a user has used up the "Verification Email Resend Limit" setting.
+	 *
+	 * @param int $user_id User to check.
+	 * @return bool True when no more resends are allowed.
+	 */
+	public function is_resend_limit_reached( $user_id ) {
+		$user_id      = absint( $user_id );
+		$resend_limit = (int) get_option( 'cev_redirect_limit_resend', '3' );
+		$resend_times = (int) get_user_meta( $user_id, 'cev_user_resend_times', true );
+		$reached      = ( 0 === $resend_limit || $resend_times >= $resend_limit );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Established public filter of this plugin; renaming breaks existing integrations.
+		return (bool) apply_filters( 'cev_resend_email_limit', $reached, $user_id );
 	}
 	
 	public function cev_user_verification_pin() {
@@ -284,10 +344,8 @@ class WC_Customer_Email_Verification_Email_Common {
 	}
 	
 	public function cev_resend_verification() {	
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Established public filter of this plugin; renaming breaks existing integrations.
-		$resend_limit_reached = apply_filters( 'cev_resend_email_limit', false, get_current_user_id() );
-		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL-safe encoding of an id for a verification link, not obfuscation.
-		$resend_email_link = add_query_arg( array('cev_redirect_limit_resend' => base64_encode( get_current_user_id() ),), get_the_permalink( $this->wuev_myaccount_page_id ) );
+		$resend_limit_reached = $this->is_resend_limit_reached( get_current_user_id() );
+		$resend_email_link    = add_query_arg( array( 'cev_redirect_limit_resend' => $this->get_resend_token( get_current_user_id() ) ), get_the_permalink( $this->wuev_myaccount_page_id ) );
 		if ( is_account_page() ) {
 			ob_start(); 
 			?>

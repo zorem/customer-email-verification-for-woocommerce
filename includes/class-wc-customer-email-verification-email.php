@@ -246,9 +246,9 @@ class WC_Customer_Email_Verification_Email {
 			$registration_message = get_option( 'cev_verification_message', __( 'We sent you a verification email. Check and verify your account.', 'customer-email-verification-for-woocommerce' ) );
 			wc_add_notice( $registration_message, 'notice' );
 		}
-		if ( '' !== $cev_resend_token ) {
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decoding our own resend token.
-			WC_customer_email_verification_email_Common()->wuev_user_id = base64_decode( $cev_resend_token );
+		$cev_resend_user_id = '' !== $cev_resend_token ? WC_customer_email_verification_email_Common()->verify_resend_token( $cev_resend_token ) : 0;
+		if ( 0 !== $cev_resend_user_id ) {
+			WC_customer_email_verification_email_Common()->wuev_user_id = $cev_resend_user_id;
 			if ( false === WC()->session->has_session() ) {
 				WC()->session->set_customer_session_cookie( true );
 			}
@@ -265,46 +265,51 @@ class WC_Customer_Email_Verification_Email {
 	 * If the email is already verified then it redirects to my-account page
 	 */
 	public function cev_resend_verification_email() {
-		// Resend link from the verification email, not a form post.
+		// Resend link from the verification email, not a form post. The token is an
+		// HMAC-signed user id (see verify_resend_token()), which takes the place of a nonce.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
 		$cev_resend_limit_token = isset( $_GET['cev_redirect_limit_resend'] ) ? sanitize_text_field( wp_unslash( $_GET['cev_redirect_limit_resend'] ) ) : '';
 
 		if ( '' !== $cev_resend_limit_token ) {
 
-			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decoding our own resend token.
-			$user_id = base64_decode( $cev_resend_limit_token );
-
 			if ( false === WC()->session->has_session() ) {
 				WC()->session->set_customer_session_cookie( true );
 			}
 
+			$user_id      = WC_customer_email_verification_email_Common()->verify_resend_token( $cev_resend_limit_token );
+			$current_user = 0 !== $user_id ? get_user_by( 'id', $user_id ) : false;
+
+			// Forged, old-format or unknown-user token: one generic message, no state change.
+			if ( ! $current_user ) {
+				wc_add_notice( __( 'This verification link is invalid. Please log in to request a new verification email.', 'customer-email-verification-for-woocommerce' ), 'error' );
+				return;
+			}
+
 			$verified = get_user_meta( $user_id, 'customer_email_verified', true );
 
-			if ( 'true' === $verified ) {				
+			if ( 'true' === $verified ) {
 				$verified_message = get_option('cev_verified_user_message', __( 'Your email is already verified', 'customer-email-verification-for-woocommerce' ));
 				wc_add_notice( $verified_message, 'notice' );
 			} else {
-				
+
 				WC_customer_email_verification_email_Common()->wuev_user_id = $user_id;
 				WC_customer_email_verification_email_Common()->wuev_myaccount_page_id = $this->my_account;
-				
-				$current_user = get_user_by( 'id', $user_id );
-				
-				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Established public filter of this plugin; renaming breaks existing integrations.
-				$resend_limit_reached = apply_filters( 'cev_resend_email_limit', false, $user_id );
-				
-				if ( $resend_limit_reached ) {
+
+				// Enforce the "Verification Email Resend Limit" setting.
+				if ( WC_customer_email_verification_email_Common()->is_resend_limit_reached( $user_id ) ) {
+					$limit_message = get_option( 'cev_resend_limit_message', '' );
+					if ( '' === trim( (string) $limit_message ) ) {
+						$limit_message = __( 'Too many attempts, please contact us for further assistance.', 'customer-email-verification-for-woocommerce' );
+					}
+					if ( false === wc_has_notice( $limit_message, 'error' ) ) {
+						wc_add_notice( $limit_message, 'error' );
+					}
 					return;
 				}
-				
-				$user_resend_times = get_user_meta( $user_id, 'cev_user_resend_times', true );
-				
-				if ( null == $user_resend_times ) {
-					$user_resend_times=0;
-				}
-				
-				update_user_meta( $user_id, 'cev_user_resend_times', (int) $user_resend_times+1 );	
-				
+
+				$user_resend_times = (int) get_user_meta( $user_id, 'cev_user_resend_times', true );
+				update_user_meta( $user_id, 'cev_user_resend_times', $user_resend_times + 1 );
+
 				WC_customer_email_verification_email_Common()->code_mail_sender( $current_user->user_email );
 				//$this->new_user_registration( $user_id );
 				$message = get_option('cev_resend_verification_email_message', __( 'A new verification link is sent. Check email. {{cev_resend_email_link}}', 'customer-email-verification-for-woocommerce' ));

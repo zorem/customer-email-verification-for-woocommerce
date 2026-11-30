@@ -73,6 +73,14 @@ The admin is being migrated to the **shared Zorem UI library** at `assets/zui/`
 - **Header partial** — `includes/views/zui-page-header.php` renders the brand cluster (emblem + name + FREE badge + tagline) on the left and actions (Docs Portal + bell) on the right, then the tab strip.
 - **Top tabs** — defined by `get_cev_tab_settings_data()` (admin class), rendered by `render_zui_menu_tabs()`. They are real `?tab=` links that reload the page; the existing body's radio-based panel switcher reads `$_GET['tab']` to pick the active panel.
 
+### Admin notices — ALWAYS full width (REQUIRED)
+
+Whenever you add an admin notice (anything printed on `admin_notices`), it must span the **full width** of the admin content area.
+
+- Build it with the ZUI plugin-notice component (`.zui-pnotice`, `assets/zui/css/components/plugin-notice.css`), plus a `cev-…-notice` modifier class.
+- `.zui-pnotice` is `display: flex`. On `admin_notices` it renders right next to WordPress's floated **Screen Options / Help** tabs (`#screen-meta-links`), and a flex box shrinks beside a float, so the notice comes out narrower than the page. Fix it in the plugin, never in the library: add `clear: both; width: auto; margin-inline-end: 20px;` to the notice's modifier class (10px below 782px, matching core's gutter).
+- Reference implementation: the Black Friday notice in `includes/cev-wc-admin-notices.php` (`enqueue_bfcm_notice_styles()`).
+
 ## Development Guidelines
 
 ### Shared library is read-only — never edit `assets/zui/`
@@ -262,6 +270,38 @@ ways it has actually broken in this repo (2.9 work: 4 warnings):
 When you edit any line next to a `cev_` hook, re-check that its ignore is still directly
 above it. Pre-flight scan **#32** catches all three cases.
 
+### Syncing the plugin into a local store — "sync plugin in local store" (REQUIRED)
+
+When the user says to sync the plugin into a local store, **copy only the plugin's own
+files**. Never copy git or Markdown files. Use the same exclusions as the release zip:
+
+- **Exclude:** `.git/`, `.claude/`, `node_modules/`, `.gitignore`, `.gitattributes`,
+  every `*.md` file (`CLAUDE.md`, `README.md`, …),
+  every `*.zip`, and `phpcs.xml` / `phpcs.xml.dist`.
+- **Never use a junction / symlink** (`mklink /J`) for this. A link shows the whole repo,
+  `.git` and `.md` files included, inside the store.
+- If the store's plugin folder is currently a junction, remove **only the link** first
+  (`cmd /c rmdir "<link>"`, which leaves the repo untouched; never `Remove-Item -Recurse`
+  on it, which follows the link and deletes repo files). Then copy into a real folder.
+  Copying into a junction without removing it would write into, and with `/MIR` delete
+  from, the repo itself.
+- Local stores (WAMP, port **8080**). Folder: `C:\wamp64\www\<store>\wp-content\plugins\customer-email-verification-for-woocommerce`:
+  - `sms-dokan-store` → http://local.sms-dokan.store:8080/wp-admin/
+  - `devlopment-store` → http://local.devlopment.store:8080/wp-admin/
+  - Other stores are listed in `C:\wamp64\bin\apache\apache*\conf\extra\httpd-vhosts.conf`.
+
+```powershell
+$store = 'devlopment-store'   # target store folder under C:\wamp64\www
+$dest  = "C:\wamp64\www\$store\wp-content\plugins\customer-email-verification-for-woocommerce"
+if ((Test-Path $dest) -and (Get-Item $dest).LinkType) { cmd /c rmdir "$dest" }   # drop junction only
+robocopy "D:\Zorem Project\customer-email-verification-for-woocommerce" $dest /MIR /XD .git .claude node_modules /XF *.md *.zip .gitignore .gitattributes phpcs.xml phpcs.xml.dist /NFL /NDL /NJH /NP
+# robocopy exit codes 0-7 mean success; 8 or higher means it failed.
+```
+
+After syncing, report the store, the destination path and the synced version (the
+`Version:` header in the copied main file), plus the wp-admin link. Re-sync after every
+code change you want to see in that store, because a copy does not follow later edits.
+
 ### Plugin Check (WordPress.org) — run before every release
 
 **⚠️ FIRST: make sure Plugin Check is reading THIS repo.** wp-admin scans the plugin
@@ -279,11 +319,9 @@ which one the dropdown targets.
 Before trusting any Plugin Check result, verify the version in wp-admin's plugin list
 matches `$this->version` in the repo. If it doesn't, the report is about different code.
 
-Link them once with a junction so they can never drift:
-
-```
-mklink /J "C:\wamp64\www\sms-dokan-store\wp-content\plugins\customer-email-verification-for-woocommerce" "D:\Zorem Project\customer-email-verification-for-woocommerce"
-```
+To get the current code into the store, sync it as described in **"Syncing the plugin
+into a local store"** above. Do not link the folder with a junction: that also puts
+`.git/`, `CLAUDE.md` and other repo-only files in front of Plugin Check.
 
 `Tools → Plugin Check` in wp-admin. Enable all categories and both Error + Warning types.
 Everything under **ERROR** must be zero before the plugin is submitted to WordPress.org.
@@ -981,3 +1019,7 @@ for rel in PLUGINS:
     print(out, n, 'files', round(os.path.getsize(out) / 1048576, 2), 'MB')
 EOF
 ```
+
+## Daily work reports
+
+When the user asks for a work report in any form ("give me today's work report", "work report", "daily update", "report for yesterday"), first read `D:\Zorem Project\daily-work-report-format.md` and follow it exactly. It is the single shared format for every Zorem project; do not keep a copy of it in this project.

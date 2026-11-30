@@ -3,10 +3,10 @@ Contributors: zorem,gaurav1092,eranzorem,yashpatel1007
 Tags: email verification, customer verification, otp verification, fake accounts, signup verification
 Requires at least: 5.3
 Tested up to: 7.1
-Stable tag: 2.8.4
+Stable tag: 2.8.8
 Requires PHP: 7.2
 WC requires at least: 5.0
-WC tested up to: 11.2.1
+WC tested up to: 11.3.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -252,6 +252,24 @@ The plugin is now listed as "Customer Email Verification for WooCommerce – OTP
 Security release. Verification links now use a random code, codes are compared in constant time, and wrong OTP guesses are capped per email address. Upgrading is recommended for all stores.
 
 == Changelog ==
+
+= 2.8.8 =
+* Enhancement – Added a dismissible admin notice asking store owners to leave a review on WordPress.org. It appears 7 days after install, once the first customer has verified their email, and offers "Maybe later" (hides for 30 days) and "I already did" (hides for good).
+* Enhancement – Removed the old promotional admin notices (CEV PRO upgrade, AI Agent OS, Estimated Delivery Date PRO and Zorem AI Agent Connector). The Black Friday notice stays and hides on its own after December 1, 2026.
+
+= 2.8.7 =
+* Security – Fixed a vulnerability reported through Wordfence: the "resend verification email" link identified the user only by a base64-encoded user ID, so anyone could change it and trigger verification emails for any account without logging in. The link now uses a signed token, and invalid or tampered requests show a notice and send nothing.
+* Fix – A verification email is never built or sent without a valid recipient address.
+* Fix – The signup verification popup is now printed in the page footer, so it opens on themes whose My Account template skips the woocommerce_before_customer_login_form hook or places it inside a hidden tab.
+* Fix – Clicking Register now shows a clear error when the verification email cannot be sent or the popup cannot be opened, instead of silently resetting the button.
+
+= 2.8.6 =
+* Enhancement – Black Friday sale: 40% off CEV PRO with coupon BFCM40 (Nov 19 – Dec 1, 2026). Adds a dismissible admin notice and a banner on the plugin settings page; both hide automatically after the sale ends.
+
+= 2.8.5 =
+* Enhancement – Added a dismissible notice introducing the free Zorem AI Agent Connector plugin, with a one-click Install or Activate button.
+* Fix – WPML: the verification popup header, popup footer and resend limit message can now be translated in WPML String Translation.
+* Dev – Tested with WooCommerce 11.3.0 and WordPress 7.1.4.
 
 = 2.8.4 =
 * Improved – Renamed the plugin to "Customer Email Verification for WooCommerce – OTP Verification, Block Fake Signups". The plugin slug, settings and all existing data are unchanged.
