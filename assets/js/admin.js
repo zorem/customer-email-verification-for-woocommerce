@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	} );
 })();
 
-/* Unverified Users "Resend verification email" + setup checklist actions.
+/* Unverified Users "Resend verification email" action.
    All user-facing text comes from the server (response messages) or the
    localized cev_vars.i18n object. */
 jQuery( function ( $ ) {
@@ -517,35 +517,6 @@ jQuery( function ( $ ) {
 			toast( $btn, messageFrom( response ), ! ( response && response.success ) );
 		} ).fail( function ( xhr ) {
 			toast( $btn, messageFrom( xhr.responseJSON ), true );
-		} );
-	} );
-
-	$( document ).on( 'click', '.cev-send-test-email', function () {
-		var $btn  = $( this );
-		var label = $btn.text();
-		$btn.prop( 'disabled', true ).text( cev_vars.i18n.sending );
-		$.post( cev_vars.ajax_url, {
-			action: 'cev_send_test_email',
-			nonce: cev_vars.checklist_nonce
-		} ).done( function ( response ) {
-			var ok = response && response.success;
-			toast( $btn, messageFrom( response ), ! ok );
-			if ( ok ) {
-				$btn.replaceWith( $( '<span class="zui-row__desc"></span>' ).text( messageFrom( response ) ) );
-			} else {
-				$btn.prop( 'disabled', false ).text( label );
-			}
-		} ).fail( function ( xhr ) {
-			toast( $btn, messageFrom( xhr.responseJSON ), true );
-			$btn.prop( 'disabled', false ).text( label );
-		} );
-	} );
-
-	$( document ).on( 'click', '.cev-dismiss-checklist', function () {
-		$( '#cev-setup-checklist' ).remove();
-		$.post( cev_vars.ajax_url, {
-			action: 'cev_dismiss_checklist',
-			nonce: cev_vars.checklist_nonce
 		} );
 	} );
 } );

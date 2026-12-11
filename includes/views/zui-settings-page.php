@@ -134,48 +134,6 @@ foreach ( $cev_sections as $cev_slug => $cev_meta ) {
 
 	<main class="zui-content">
 
-		<?php
-		// Setup checklist (B5): shown until every step is done or it is hidden.
-		$cev_checklist      = $admin_instance->get_cev_setup_checklist();
-		$cev_checklist_done = count( array_filter( wp_list_pluck( $cev_checklist, 'done' ) ) );
-		$cev_show_checklist = ! get_option( 'cev_checklist_dismissed' ) && $cev_checklist_done < count( $cev_checklist );
-		?>
-		<?php if ( $cev_show_checklist ) : ?>
-			<div class="zui-card cev-setup-checklist" id="cev-setup-checklist">
-				<div class="zui-card__head">
-					<h3 class="zui-card__title"><?php esc_html_e( 'Get started with email verification', 'customer-email-verification-for-woocommerce' ); ?></h3>
-					<p class="zui-card__sub">
-						<?php
-						/* translators: 1: number of completed steps, 2: total number of steps. */
-						$cev_progress = sprintf( __( '%1$d of %2$d steps done', 'customer-email-verification-for-woocommerce' ), $cev_checklist_done, count( $cev_checklist ) );
-						echo esc_html( $cev_progress );
-						?>
-					</p>
-				</div>
-				<?php foreach ( $cev_checklist as $cev_step_key => $cev_step ) : ?>
-					<div class="zui-row zui-row--inline">
-						<div class="zui-row__head">
-							<span class="zui-row__label"><?php echo esc_html( $cev_step['label'] ); ?></span>
-						</div>
-						<div class="zui-row__control">
-							<?php if ( $cev_step['done'] ) : ?>
-								<span class="cev-setup-checklist__done"><?php $cev_print( $cev_render_icon( 'check' ) ); ?> <?php esc_html_e( 'Done', 'customer-email-verification-for-woocommerce' ); ?></span>
-							<?php elseif ( 'test' === $cev_step_key ) : ?>
-								<button type="button" class="zui-btn-soft cev-send-test-email"><?php esc_html_e( 'Send test email', 'customer-email-verification-for-woocommerce' ); ?></button>
-							<?php elseif ( 'enable' === $cev_step_key ) : ?>
-								<span class="zui-row__desc"><?php esc_html_e( 'Use the switch below, then save.', 'customer-email-verification-for-woocommerce' ); ?></span>
-							<?php else : ?>
-								<a class="zui-btn-soft" href="<?php echo esc_url( $cev_step['url'] ); ?>"><?php esc_html_e( 'Open', 'customer-email-verification-for-woocommerce' ); ?></a>
-							<?php endif; ?>
-						</div>
-					</div>
-				<?php endforeach; ?>
-				<div class="zui-row">
-					<button type="button" class="zui-btn-ghost cev-dismiss-checklist"><?php esc_html_e( 'Hide checklist', 'customer-email-verification-for-woocommerce' ); ?></button>
-				</div>
-			</div>
-		<?php endif; ?>
-
 		<form method="post" id="cev_settings_form" action="" enctype="multipart/form-data">
 
 			<?php foreach ( $cev_sections as $cev_slug => $cev_meta ) :

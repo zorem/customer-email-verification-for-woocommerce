@@ -2,11 +2,11 @@
 Contributors: zorem,gaurav1092,eranzorem,yashpatel1007
 Tags: email verification, customer verification, otp verification, fake accounts, signup verification
 Requires at least: 5.3
-Tested up to: 7.1
-Stable tag: 2.8.8
+Tested up to: 7.2
+Stable tag: 2.8.9
 Requires PHP: 7.2
 WC requires at least: 5.0
-WC tested up to: 11.3.0
+WC tested up to: 11.3.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -252,6 +252,15 @@ The plugin is now listed as "Customer Email Verification for WooCommerce – OTP
 Security release. Verification links now use a random code, codes are compared in constant time, and wrong OTP guesses are capped per email address. Upgrading is recommended for all stores.
 
 == Changelog ==
+
+= 2.8.9 =
+* Enhancement – Added AI agent support (WordPress Abilities API, WordPress 6.9+). Six read-only tools let an AI agent connected through Agents OS or MCP check verification status: overview numbers, pending signups, unverified users, a single customer's status, the plugin settings and the verification email. The tools only read data and never change anything. A built-in skill guide shows the agent how to use them. When CEV PRO is active, PRO registers these tools itself.
+* Enhancement – New "Agents OS" tab on the settings page that introduces Agents OS, shows whether it is installed or active, and includes a 20% off coupon (AOS20).
+* Enhancement – Added a dismissible admin notice offering 20% off Agents OS PRO with coupon AOS20. It is hidden when Agents OS PRO is already active.
+* Improved – Removed the older admin notices (review request, Black Friday sale, Zorem AI Agent Connector) and the expired Black Friday banner on the settings page.
+* Improved – Removed the "Get started" setup checklist from the Settings tab.
+* Dev – New filter `cev_agents_os_offer` to change the Agents OS coupon, discount and link.
+* Dev – Tested with WooCommerce 11.3.2 and WordPress 7.2.
 
 = 2.8.8 =
 * Enhancement – Added a dismissible admin notice asking store owners to leave a review on WordPress.org. It appears 7 days after install, once the first customer has verified their email, and offers "Maybe later" (hides for 30 days) and "I already did" (hides for good).

@@ -32,6 +32,10 @@ When the Pro plugin is active, the Free plugin **defers** (it boots only when `!
 │   ├── images/
 │   └── zui/                # ⚠️ READ-ONLY shared Zorem UI library (do not edit)
 ├── includes/
+│   ├── abilities/          # Agents OS / WordPress Abilities API (cev/ tools)
+│   │   ├── class-cev-abilities-shared.php   # shared contract, identical in Free + PRO
+│   │   ├── class-cev-abilities.php          # Free adapter (data reads)
+│   │   └── skill.md                         # AI-agent skill guide — ALWAYS keep, ships in the zip
 │   ├── customizer/         # WP Customizer integration for email templates
 │   ├── views/              # Admin page templates
 │   │   ├── admin_options_settings.php   # Settings tab body
@@ -79,7 +83,7 @@ Whenever you add an admin notice (anything printed on `admin_notices`), it must 
 
 - Build it with the ZUI plugin-notice component (`.zui-pnotice`, `assets/zui/css/components/plugin-notice.css`), plus a `cev-…-notice` modifier class.
 - `.zui-pnotice` is `display: flex`. On `admin_notices` it renders right next to WordPress's floated **Screen Options / Help** tabs (`#screen-meta-links`), and a flex box shrinks beside a float, so the notice comes out narrower than the page. Fix it in the plugin, never in the library: add `clear: both; width: auto; margin-inline-end: 20px;` to the notice's modifier class (10px below 782px, matching core's gutter).
-- Reference implementation: the Black Friday notice in `includes/cev-wc-admin-notices.php` (`enqueue_bfcm_notice_styles()`).
+- Reference implementation: the Agents OS PRO notice in `includes/cev-wc-admin-notices.php` (`enqueue_agents_os_pro_notice_styles()`).
 
 ## Development Guidelines
 
@@ -276,8 +280,12 @@ When the user says to sync the plugin into a local store, **copy only the plugin
 files**. Never copy git or Markdown files. Use the same exclusions as the release zip:
 
 - **Exclude:** `.git/`, `.claude/`, `node_modules/`, `.gitignore`, `.gitattributes`,
-  every `*.md` file (`CLAUDE.md`, `README.md`, …),
-  every `*.zip`, and `phpcs.xml` / `phpcs.xml.dist`.
+  every `*.md` file (`CLAUDE.md`, `README.md`, …) **except
+  `includes/abilities/skill.md`**, every `*.zip`, and `phpcs.xml` / `phpcs.xml.dist`.
+- **Keep `includes/abilities/skill.md`.** It is the Agents OS / AI-agent skill guide
+  for the cev/ tools (same idea as AST PRO's `zorem-mcp/skill.md`) and the only
+  markdown file the plugin ships. robocopy's `/XF *.md` drops it, so the script
+  copies it back afterwards. Update it whenever a cev/ ability is added or changes.
 - **Never use a junction / symlink** (`mklink /J`) for this. A link shows the whole repo,
   `.git` and `.md` files included, inside the store.
 - If the store's plugin folder is currently a junction, remove **only the link** first
@@ -295,6 +303,7 @@ $store = 'devlopment-store'   # target store folder under C:\wamp64\www
 $dest  = "C:\wamp64\www\$store\wp-content\plugins\customer-email-verification-for-woocommerce"
 if ((Test-Path $dest) -and (Get-Item $dest).LinkType) { cmd /c rmdir "$dest" }   # drop junction only
 robocopy "D:\Zorem Project\customer-email-verification-for-woocommerce" $dest /MIR /XD .git .claude node_modules /XF *.md *.zip .gitignore .gitattributes phpcs.xml phpcs.xml.dist /NFL /NDL /NJH /NP
+robocopy "D:\Zorem Project\customer-email-verification-for-woocommerce\includes\abilities" "$dest\includes\abilities" skill.md /NFL /NDL /NJH /NP   # the one .md that ships
 # robocopy exit codes 0-7 mean success; 8 or higher means it failed.
 ```
 
@@ -973,6 +982,18 @@ done
 - All new strings wrapped in `__()` / `esc_html__()` etc. with text domain `customer-email-verification-for-woocommerce`
 - All JS-side strings exposed via `wp_localize_script` and read through a localized object
 
+## Agents OS skill file — ALWAYS keep `skill.md` (REQUIRED)
+
+`includes/abilities/skill.md` is the skill guide that tells an AI agent (Claude via Agents OS / MCP) how to use the 6 read-only cev/ tools: what each tool does, the steps for common tasks, what to confirm first, and what the error messages mean. It follows the same format as AST PRO's `zorem-mcp/skill.md` (frontmatter `name` + `description`, a tools table, task guides, an error table, "What these tools cannot do"). The shared abilities class (`add_plugin_skill()` in `class-cev-abilities-shared.php`) offers it to Agents OS through the `ai_agent_os_plugin_skills` filter under the key `cev/email-verification`, with the YAML header stripped and a translated title/description from the plugin's `get_strings()['skill']` (Agents OS limits: title 100, description 200, content 20,000 characters). Agents OS adds it to its **Skills** tab on an administrator's next admin page load, keeps the merchant's edits, and refreshes an unedited copy when the file changes. It can also be added to Claude by hand as a skill.
+
+Rules:
+- **Never delete, rename or move it**, and never let a cleanup, refactor or "remove stray .md files" pass drop it.
+- **It is the ONLY markdown file that ships.** Every other `*.md` stays out of the zip and the store sync. The zip script whitelists it by path (`KEEP_PATHS`) and the store sync copies it back after robocopy's `/XF *.md`. Do not remove those exceptions.
+- **Update it in the same change as the abilities.** Whenever a cev/ ability is added, removed or renamed, or its inputs, limits, confirmations or error messages change (in `class-cev-abilities-shared.php` (identical in Free and both PRO builds) and `class-cev-abilities.php`), update `skill.md` too. A tool the skill does not mention, or a skill step a tool no longer supports, is a bug.
+- It describes CEV Free's tools only. CEV PRO ships its own, longer `skill.md`; keep the two consistent in wording and layout.
+- **Write it in plain, short sentences for the agent**: tool names without the namespace (the MCP prefix varies, e.g. `cev-get-verification-overview`), real error message text, and the exact admin path for anything the tools cannot do. Check every admin tab name and path against the code before changing it.
+- **Get the user's approval** for content changes beyond keeping it in step with the code; show the draft first.
+
 ## Release zips — "give me zip file"
 
 Whenever the user asks for the zip file(s), build **fresh** zips from the
@@ -987,6 +1008,8 @@ Rules:
 - **Exclude:** `.git/`, `.gitignore`, `.gitattributes`, `.claude/`,
   `node_modules/`, every `*.md` file (incl. `CLAUDE.md`, `README.md`,
   `CHANGELOG.md`) any nested `*.zip`, and `phpcs.xml.dist` / `phpcs.xml`.
+- **Keep `includes/abilities/skill.md`** — the AI-agent skill guide, the only
+  markdown file that ships. The script whitelists it by path.
 - **Do NOT ship `phpcs.xml.dist` / `phpcs.xml`** — Plugin Check rejects them
   as `application_detected` ("Application files are not permitted.", ERROR).
   They stay in the git repo for local PHPCS runs; only the zip excludes them.
@@ -1002,6 +1025,7 @@ import os, zipfile
 PLUGINS    = ['.']
 EXCL_DIRS  = {'.git', '.claude', 'node_modules'}
 EXCL_FILES = {'.gitignore', '.gitattributes', 'phpcs.xml.dist', 'phpcs.xml'}
+KEEP_PATHS = {'includes/abilities/skill.md'}   # shipped on purpose despite the .md rule
 for rel in PLUGINS:
     src  = os.path.abspath(rel)
     name = os.path.basename(src)
@@ -1011,9 +1035,10 @@ for rel in PLUGINS:
         for dp, dn, fn in os.walk(src):
             dn[:] = sorted(d for d in dn if d not in EXCL_DIRS)
             for f in sorted(fn):
-                if f in EXCL_FILES or f.lower().endswith(('.md', '.zip')):
-                    continue
                 p = os.path.join(dp, f)
+                path_in_plugin = os.path.relpath(p, src).replace(os.sep, '/')
+                if path_in_plugin not in KEEP_PATHS and (f in EXCL_FILES or f.lower().endswith(('.md', '.zip'))):
+                    continue
                 z.write(p, (name + '/' + os.path.relpath(p, src)).replace(os.sep, '/'))
                 n += 1
     print(out, n, 'files', round(os.path.getsize(out) / 1048576, 2), 'MB')

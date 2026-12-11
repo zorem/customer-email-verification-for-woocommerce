@@ -72,13 +72,6 @@ class WC_Customer_Email_Verification_Admin {
 
 		// Unverified Users: resend one pending signup's verification email.
 		add_action( 'wp_ajax_cev_resend_signup_email', array( $this, 'cev_resend_signup_email' ) );
-
-		// Setup checklist: send a test verification email / hide the checklist.
-		add_action( 'wp_ajax_cev_send_test_email', array( $this, 'cev_send_test_email' ) );
-		add_action( 'wp_ajax_cev_dismiss_checklist', array( $this, 'cev_dismiss_checklist' ) );
-
-		// Setup checklist: remember when the verification email was customized.
-		add_action( 'customize_save_after', array( $this, 'cev_mark_email_customized' ) );
 	}
 
 	/**
@@ -119,88 +112,6 @@ class WC_Customer_Email_Verification_Admin {
 		wp_send_json_success( array( 'message' => $cev_message ) );
 	}
 
-	/**
-	 * AJAX: send a test verification email to the current admin.
-	 */
-	public function cev_send_test_email() {
-		check_ajax_referer( 'cev_setup_checklist', 'nonce' );
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'customer-email-verification-for-woocommerce' ) ), 403 );
-		}
-
-		$cev_to = wp_get_current_user()->user_email;
-
-		// No user context: the {cev_user_verification_pin} tag then shows a fresh
-		// sample code instead of reading another user's stored code.
-		WC_customer_email_verification_email_Common()->wuev_user_id = null;
-
-		$cev_sent = is_email( $cev_to ) && woo_customer_email_verification()->signup->send_verification_email_message( $cev_to );
-
-		if ( ! $cev_sent ) {
-			wp_send_json_error( array( 'message' => __( 'The test email could not be sent. Check your store email settings.', 'customer-email-verification-for-woocommerce' ) ) );
-		}
-
-		update_option( 'cev_checklist_test_email_sent', 1, false );
-
-		/* translators: %s: admin email address the test was sent to. */
-		$cev_message = sprintf( __( 'Test email sent to %s.', 'customer-email-verification-for-woocommerce' ), $cev_to );
-		wp_send_json_success( array( 'message' => $cev_message ) );
-	}
-
-	/**
-	 * AJAX: hide the setup checklist for good.
-	 */
-	public function cev_dismiss_checklist() {
-		check_ajax_referer( 'cev_setup_checklist', 'nonce' );
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array(), 403 );
-		}
-		update_option( 'cev_checklist_dismissed', 1, false );
-		wp_send_json_success();
-	}
-
-	/**
-	 * Remember that the verification email/popup was customized.
-	 *
-	 * @param WP_Customize_Manager $manager Customizer manager.
-	 */
-	public function cev_mark_email_customized( $manager ) {
-		foreach ( array_keys( $manager->unsanitized_post_values() ) as $cev_setting_id ) {
-			if ( 0 === strpos( $cev_setting_id, 'cev_' ) ) {
-				update_option( 'cev_checklist_email_customized', 1, false );
-				return;
-			}
-		}
-	}
-
-	/**
-	 * Setup checklist steps and whether each is done.
-	 *
-	 * @return array
-	 */
-	public function get_cev_setup_checklist() {
-		$cev_customizer = new cev_initialise_customizer_settings();
-		return array(
-			'enable'    => array(
-				'label' => __( 'Turn on signup verification', 'customer-email-verification-for-woocommerce' ),
-				'done'  => 1 === (int) get_option( 'cev_enable_email_verification', 1 ),
-			),
-			'test'      => array(
-				'label' => __( 'Send yourself a test verification email', 'customer-email-verification-for-woocommerce' ),
-				'done'  => (bool) get_option( 'cev_checklist_test_email_sent' ),
-			),
-			'customize' => array(
-				'label' => __( 'Customize the verification email and popup', 'customer-email-verification-for-woocommerce' ),
-				'done'  => (bool) get_option( 'cev_checklist_email_customized' ),
-				'url'   => $cev_customizer->get_customizer_url( 'cev_main_controls_section', 'settings' ),
-			),
-			'users'     => array(
-				'label' => __( 'Check the Unverified Users list', 'customer-email-verification-for-woocommerce' ),
-				'done'  => (bool) get_option( 'cev_checklist_users_viewed' ),
-				'url'   => admin_url( 'admin.php?page=customer-email-verification-for-woocommerce&tab=unverified-users' ),
-			),
-		);
-	}
 	public function cev_delete_user() {
 		// Check nonce for security
 		check_ajax_referer('delete_user_nonce', 'nonce');
@@ -353,10 +264,8 @@ class WC_Customer_Email_Verification_Admin {
 			'delete_user_nonce' => wp_create_nonce('delete_user_nonce'),
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'resend_nonce'      => wp_create_nonce( 'cev_resend_signup_email' ),
-			'checklist_nonce'   => wp_create_nonce( 'cev_setup_checklist' ),
 			'i18n'              => array(
 				'request_failed' => __( 'Something went wrong. Please try again.', 'customer-email-verification-for-woocommerce' ),
-				'sending'        => __( 'Sending…', 'customer-email-verification-for-woocommerce' ),
 			),
 		));
 		
@@ -396,14 +305,11 @@ class WC_Customer_Email_Verification_Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
 		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'email-verification';
 
-		// Setup checklist: opening the Unverified Users tab completes that step.
-		if ( 'unverified-users' === $tab && ! get_option( 'cev_checklist_users_viewed' ) ) {
-			update_option( 'cev_checklist_users_viewed', 1, false );
-		}
-
 		$breadcrumb_text = __( 'Settings', 'customer-email-verification-for-woocommerce' );
 		if ( 'unverified-users' === $tab ) {
 			 $breadcrumb_text = __( 'Unverified Users', 'customer-email-verification-for-woocommerce' );
+		} elseif ( 'agents-os' === $tab ) {
+			$breadcrumb_text = __( 'Agents OS', 'customer-email-verification-for-woocommerce' );
 		} elseif ( 'add-ons' === $tab ) {
 			 $breadcrumb_text = __( 'Go Pro', 'customer-email-verification-for-woocommerce' );
 		}
@@ -413,15 +319,6 @@ class WC_Customer_Email_Verification_Admin {
 		<div class="zui-scope cev-admin" id="cev-admin-app">
 
 			<?php include $plugin_path . '/includes/views/zui-page-header.php'; ?>
-
-			<?php
-			// Black Friday CEV PRO banner on the Settings + Unverified Users tabs,
-			// shown only while the sale runs (Nov 19 – Dec 1, 2026).
-			if ( WC_CEV_Admin_Notices_Under_WC_Admin::is_bfcm_running() ) {
-				$cev_offer_visible = in_array( $tab, array( 'email-verification', 'unverified-users' ), true );
-				include $plugin_path . '/includes/views/zui-pro-offer-banner.php';
-			}
-			?>
 
 			<?php /* All three tab panels live in the DOM at once; the inline JS
 			        below toggles their visibility on tab click so navigating
@@ -433,6 +330,10 @@ class WC_Customer_Email_Verification_Admin {
 
 			<div class="cev-tab-panel" data-cev-tab="unverified-users" <?php echo ( 'unverified-users' === $tab ) ? '' : 'hidden'; ?>>
 				<?php require $plugin_path . '/includes/views/zui-users-tab.php'; ?>
+			</div>
+
+			<div class="cev-tab-panel" data-cev-tab="agents-os" <?php echo ( 'agents-os' === $tab ) ? '' : 'hidden'; ?>>
+				<?php require $plugin_path . '/includes/views/zui-agents-os-tab.php'; ?>
 			</div>
 
 			<div class="cev-tab-panel" data-cev-tab="add-ons" <?php echo ( 'add-ons' === $tab ) ? '' : 'hidden'; ?>>
@@ -465,10 +366,6 @@ class WC_Customer_Email_Verification_Admin {
 						t.removeAttribute( 'aria-current' );
 					}
 				} );
-				var offer = document.getElementById( 'cev-offer-banner' );
-				if ( offer && ! offer.hasAttribute( 'data-cev-offer-expired' ) ) {
-					offer.hidden = 'add-ons' === slug;
-				}
 
 				var activePanel = null;
 				panels.forEach( function ( p ) {
@@ -621,8 +518,16 @@ class WC_Customer_Email_Verification_Admin {
 				'data-label' => __( 'Unverified Users', 'customer-email-verification-for-woocommerce' ),
 				'name'  => 'tabs',
 			),
-						
-			'Add_tab' => array(					
+			'agents_os_tab' => array(
+				'title'      => __( 'Agents OS', 'customer-email-verification-for-woocommerce' ),
+				'show'       => true,
+				'class'      => 'cev_tab_label',
+				'data-tab'   => 'agents-os',
+				'data-label' => __( 'Agents OS', 'customer-email-verification-for-woocommerce' ),
+				'name'       => 'tabs',
+			),
+
+			'Add_tab' => array(				
 				'title'		=> __( 'Go Pro', 'customer-email-verification-for-woocommerce' ) . ' ✨',
 				'show'      => true,
 				'class'     => 'cev_tab_label',
