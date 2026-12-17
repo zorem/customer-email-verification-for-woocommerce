@@ -4,7 +4,7 @@
  * Plugin Name: Customer Email Verification for WooCommerce – OTP Verification, Block Fake Signups
  * Plugin URI: https://www.zorem.com/product/customer-email-verification/
  * Description: The Customer verification helps WooCommerce store owners to reduce registration spam by requiring customers to verify their email address when they register an account on your store, before they can access their account area.
- * Version: 2.8.9
+ * Version: 2.9
  * Author: zorem
  * Author URI: https://www.zorem.com 
  * License: GPL-2.0+
@@ -28,7 +28,7 @@ class Zorem_Woo_Customer_Email_Verification {
 	 *
 	 * @var string
 	 */
-	public $version = '2.8.9';
+	public $version = '2.9';
 	public $plugin_file;
 	public $plugin_path;
 	public $my_account;
@@ -573,6 +573,34 @@ add_action( 'before_woocommerce_init', function() {
 		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
 	}
 } );
+
+/**
+ * Messages from zorem.com (shared library, see includes/zorem-notices/).
+ *
+ * Runs while this file loads, not in the plugin instance created on init: the
+ * library starts on plugins_loaded 5. Skipped while CEV PRO is active, which
+ * takes over the settings page and registers its own messages.
+ */
+if ( ! function_exists( 'is_plugin_active' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+if ( ! is_plugin_active( 'customer-email-verification-pro/customer-email-verification-pro.php' ) && ! is_plugin_active( 'customer-email-verification/customer-email-verification.php' ) ) {
+	require_once __DIR__ . '/includes/zorem-notices/loader.php';
+	Zorem_Notices::register(
+		'cev-free',
+		get_class_vars( 'Zorem_Woo_Customer_Email_Verification' )['version'],
+		array(
+			'type'             => 'free',
+			'settings_screens' => array( 'woocommerce_page_customer-email-verification-for-woocommerce' ),
+			// Banners show where the settings page calls zorem_notices_banner.
+			'banner'           => true,
+			// The existing zorem tracking permission. Only read here.
+			'tracking'         => function () {
+				return 1 === (int) get_option( 'customer_email_verification_for_woocommerce_free_enable_usage_data', 0 );
+			},
+		)
+	);
+}
 
 /**
  * Init Zorem Tracking.

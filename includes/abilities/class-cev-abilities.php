@@ -64,6 +64,10 @@ class CEV_Free_Abilities extends CEV_Abilities_Shared {
 				'title'       => __( 'Customer email verification', 'customer-email-verification-for-woocommerce' ),
 				'description' => __( "How to check customer email verification: verified, pending and unverified customers, one customer's status, settings and the verification email.", 'customer-email-verification-for-woocommerce' ),
 			),
+			'agent'     => array(
+				'label'  => __( 'Email Verification Agent', 'customer-email-verification-for-woocommerce' ),
+				'plugin' => __( 'Customer Email Verification', 'customer-email-verification-for-woocommerce' ),
+			),
 			'category'  => array(
 				'label'       => __( 'Email verification', 'customer-email-verification-for-woocommerce' ),
 				'description' => __( 'See how customer email verification is doing in Customer Email Verification: verified customers, pending signups, unverified users, settings and the verification email.', 'customer-email-verification-for-woocommerce' ),

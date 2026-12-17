@@ -63,7 +63,8 @@ if ( ! class_exists( 'CEV_Abilities_Shared' ) ) {
 		 *       ),
 		 *   ),
 		 *   'errors' => array( '<error code>' => '<message>' ),
-		 *   'skill'  => array( 'title' => '', 'description' => '' ).
+		 *   'skill'  => array( 'title' => '', 'description' => '' ),
+		 *   'agent'  => array( 'label' => '', 'plugin' => '' ).
 		 *
 		 * @return array
 		 */
@@ -161,6 +162,41 @@ if ( ! class_exists( 'CEV_Abilities_Shared' ) ) {
 			add_action( 'wp_abilities_api_init', array( $this, 'register_abilities' ) );
 			add_filter( 'ai_agent_os_pii_covered_abilities', array( $this, 'add_customer_data_abilities' ) );
 			add_filter( 'ai_agent_os_plugin_skills', array( $this, 'add_plugin_skill' ) );
+			add_filter( 'ai_agent_os_plugin_profiles', array( $this, 'name_agent_profile' ) );
+		}
+
+		/**
+		 * Name this plugin's "From your plugins" card in Agents OS PRO.
+		 *
+		 * Agents OS PRO makes the card from the cev/ abilities and would call it
+		 * after their category ("Email verification Assistant"). Only the name and
+		 * the plugin it comes from change here; the tools, masking and the locked
+		 * destructive tools stay as Agents OS PRO set them.
+		 *
+		 * @param mixed $profiles Generated profiles, keyed by slug.
+		 * @return mixed
+		 */
+		public function name_agent_profile( $profiles ) {
+			$slug = 'plugin-' . self::CATEGORY;
+			if ( ! is_array( $profiles ) || ! isset( $profiles[ $slug ] ) || ! is_object( $profiles[ $slug ] ) ) {
+				return $profiles;
+			}
+
+			$profile = $profiles[ $slug ];
+			$strings = $this->get_strings();
+			if ( empty( $strings['agent'] ) || ! method_exists( $profile, 'to_array' ) || ! method_exists( $profile, 'get_grant_entries' ) ) {
+				return $profiles;
+			}
+
+			$data                  = (array) $profile->to_array();
+			$data['grants']        = $profile->get_grant_entries();
+			$data['label']         = $strings['agent']['label'];
+			$data['source_plugin'] = $strings['agent']['plugin'];
+
+			$class             = get_class( $profile );
+			$profiles[ $slug ] = new $class( $data );
+
+			return $profiles;
 		}
 
 		/**

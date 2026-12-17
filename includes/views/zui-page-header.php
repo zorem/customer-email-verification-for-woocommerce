@@ -79,3 +79,7 @@ $cev_docs_url = 'https://docs.zorem.com/docs/customer-email-verification-free/';
 		?>
 	</nav>
 </header>
+<?php
+// Banner from zorem.com, under the tabs. Prints nothing when there is none.
+do_action( 'zorem_notices_banner', 'cev-free', isset( $tab ) ? $tab : '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The shared library's own hook.
+?>

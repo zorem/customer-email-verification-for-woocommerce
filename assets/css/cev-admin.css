@@ -1578,600 +1578,666 @@ body.customer-email-verification-for-woocommerce #wpcontent {
 	}
 }
 
-/* ─── Agents OS tab (promo) ─── Zorem palette: Indigo #1E1B4B, Periwinkle #818CF8, Deep Indigo #4F46E5, White. */
-/* The tab runs edge to edge: drop the panel's 24px gutter on this tab only. */
-.zui-scope.cev-admin .cev-tab-panel[data-cev-tab="agents-os"] {
+/* ─── Agents OS tab ─── Built on ZUI cards, buttons and tokens; the layout, banner, tags and step numbers are custom. */
+.zui-scope.cev-admin .cev-aos-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	color: var(--zui-text);
+}
+
+.zui-scope.cev-admin .cev-aos-page h2,
+.zui-scope.cev-admin .cev-aos-page h3,
+.zui-scope.cev-admin .cev-aos-page p,
+.zui-scope.cev-admin .cev-aos-page ul,
+.zui-scope.cev-admin .cev-aos-page ol,
+.zui-scope.cev-admin .cev-aos-page li {
+	margin: 0;
 	padding: 0;
 }
 
-.zui-scope.cev-admin .cev-aos-page {
-	margin: 0;
-	padding: 8px 28px 36px;
-	color: #1E1B4B;
-	background: linear-gradient(180deg, #EEF0FE 0%, #FFFFFF 520px);
+.zui-scope.cev-admin .cev-aos-page ul,
+.zui-scope.cev-admin .cev-aos-page ol {
+	list-style: none;
 }
 
-.zui-scope.cev-admin .cev-aos-hero {
+.zui-scope.cev-admin .cev-aos-text {
+	font-size: 14px;
+	line-height: 1.6;
+	color: var(--zui-text-soft);
+}
+
+/* The library gives every icon one size; here each place needs its own. */
+.zui-scope.cev-admin .cev-aos-page .cev-aos-tile .zui-icon {
+	width: 26px;
+	height: 26px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-tile--sm .zui-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-btn .zui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-chip .zui-icon,
+.zui-scope.cev-admin .cev-aos-page .cev-aos-code .zui-icon,
+.zui-scope.cev-admin .cev-aos-page .cev-aos-mark .zui-icon {
+	width: 14px;
+	height: 14px;
+}
+
+/* Banner. */
+.zui-scope.cev-admin .cev-aos-banner {
 	display: grid;
-	grid-template-columns: 1.05fr 1fr;
-	gap: 24px;
+	grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+	gap: 20px;
+	align-items: start;
+	padding: 28px 32px;
+	background: var(--zui-primary-50);
+	border: 1px solid var(--zui-primary-200);
+	border-block-start: 4px solid var(--zui-primary);
+	border-radius: var(--zui-radius-2xl);
+}
+
+.zui-scope.cev-admin .cev-aos-banner__icons {
+	display: flex;
 	align-items: center;
-	padding: 30px 20px 24px;
+	gap: 10px;
+}
+
+.zui-scope.cev-admin .cev-aos-banner__plus {
+	font-size: 18px;
+	color: var(--zui-neutral);
+}
+
+.zui-scope.cev-admin .cev-aos-tile {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	color: var(--zui-primary);
+	background: var(--zui-primary-100);
+	border-radius: var(--zui-radius-xl);
+}
+
+.zui-scope.cev-admin .cev-aos-tile--solid {
+	color: #fff;
+	background: var(--zui-primary);
+}
+
+.zui-scope.cev-admin .cev-aos-tile--sm {
+	width: 40px;
+	height: 40px;
+}
+
+.zui-scope.cev-admin .cev-aos-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 }
 
 .zui-scope.cev-admin .cev-aos-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	font-size: 18px;
-	font-weight: 800;
-	color: #4F46E5;
-	background: #E0E3FD;
-	border-radius: 12px;
-}
-
-.zui-scope.cev-admin .cev-aos-hero__title {
-	margin: 18px 0 16px;
-	font-size: 46px;
-	font-weight: 900;
-	line-height: 1.08;
-	letter-spacing: -0.02em;
-	color: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-hero__text {
-	max-width: 540px;
-	margin: 0 0 26px;
-	font-size: 17px;
-	line-height: 1.6;
-	color: #4B4A6B;
-}
-
-/* Coupon ticket (a button: click copies the code). */
-.zui-scope.cev-admin .cev-aos-ticket {
-	position: relative;
-	display: inline-flex;
-	align-items: stretch;
-	padding: 0;
-	font: inherit;
-	color: #FFFFFF;
-	text-align: center;
-	cursor: pointer;
-	background: linear-gradient(135deg, #1E1B4B, #4F46E5);
-	border: 0;
-	border-radius: 14px;
-	box-shadow: 0 14px 30px rgba(30, 27, 75, 0.3);
-	transition: transform 0.15s ease;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket:hover {
-	transform: translateY(-1px);
-}
-
-.zui-scope.cev-admin .cev-aos-ticket:focus-visible {
-	outline: 3px solid #818CF8;
-	outline-offset: 3px;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket::before,
-.zui-scope.cev-admin .cev-aos-ticket::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	width: 18px;
-	height: 18px;
-	margin-top: -9px;
-	background: #EEF0FE;
-	border-radius: 50%;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket::before {
-	left: -9px;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket::after {
-	right: -9px;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__code {
-	display: flex;
-	flex-direction: column;
-	padding: 14px 40px 12px;
-	border-right: 2px dashed rgba(255, 255, 255, 0.55);
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__label {
-	font-size: 17px;
-	font-weight: 600;
-	color: #C7CCFB;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__value {
-	font-size: 40px;
-	font-weight: 900;
-	line-height: 1.1;
-	letter-spacing: 0.03em;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__off {
-	display: grid;
-	place-items: center;
-	padding: 0 20px;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__off > span {
-	padding: 10px 18px;
-	font-size: 26px;
-	font-weight: 900;
-	color: #FFFFFF;
-	background: #818CF8;
-	border-radius: 10px;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__copied {
-	position: absolute;
-	inset: 0;
-	display: grid;
-	place-items: center;
-	font-size: 22px;
-	font-weight: 800;
-	color: #FFFFFF;
-	background: rgba(30, 27, 75, 0.92);
-	border-radius: 14px;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.15s ease;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket.is-copied .cev-aos-ticket__copied {
-	opacity: 1;
-}
-
-.zui-scope.cev-admin .cev-aos-ticket__sparks {
-	position: absolute;
-	top: -34px;
-	right: -36px;
-}
-
-.zui-scope.cev-admin .cev-aos-cta {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-	margin-top: 20px;
-	padding: 14px 28px;
-	font-size: 17px;
-	font-weight: 800;
-	color: #FFFFFF;
-	text-decoration: none;
-	background: #4F46E5;
-	border-radius: 12px;
-	box-shadow: 0 10px 22px rgba(79, 70, 229, 0.28);
-}
-
-.zui-scope.cev-admin .cev-aos-cta:hover,
-.zui-scope.cev-admin .cev-aos-cta:focus {
-	color: #FFFFFF;
-	background: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-cta-note {
-	margin: 10px 0 0;
-	font-size: 12.5px;
-	color: #64748B;
-}
-
-/* Agents OS state panel (shown instead of the coupon once Agents OS is installed). */
-.zui-scope.cev-admin .cev-aos-status {
-	display: inline-flex;
-	align-items: center;
-	gap: 14px;
-	max-width: 540px;
-	padding: 16px 20px;
-	background: #FFFFFF;
-	border: 1px solid #BBF7D0;
-	border-radius: 14px;
-	box-shadow: 0 10px 24px rgba(30, 27, 75, 0.08);
-}
-
-.zui-scope.cev-admin .cev-aos-status__icon {
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	color: #FFFFFF;
-	background: #16A34A;
-	border-radius: 50%;
-}
-
-.zui-scope.cev-admin .cev-aos-status__body {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.zui-scope.cev-admin .cev-aos-status__title {
-	font-size: 17px;
-	font-weight: 800;
-	color: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-status__text {
-	font-size: 14px;
-	line-height: 1.5;
-	color: #4B4A6B;
-}
-
-.zui-scope.cev-admin .cev-aos-status--warning {
-	border-color: #FDE68A;
-}
-
-.zui-scope.cev-admin .cev-aos-status--warning .cev-aos-status__icon {
-	background: #D97706;
-}
-
-.zui-scope.cev-admin .cev-aos-upgrade a {
+	gap: 6px;
+	padding: 4px 11px;
+	font-size: 12px;
 	font-weight: 700;
-	color: #4F46E5;
+	line-height: 1.5;
+	color: var(--zui-primary-600);
+	white-space: nowrap;
+	background: var(--zui-primary-100);
+	border-radius: var(--zui-radius-pill);
 }
 
-/* Coupon offer next to the Agents OS status, and the button row. */
-.zui-scope.cev-admin .cev-aos-offer-lead {
-	margin: 18px 0 12px;
+.zui-scope.cev-admin .cev-aos-chip--caps {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.zui-scope.cev-admin .cev-aos-chip--solid {
+	color: #fff;
+	background: var(--zui-primary);
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-banner__title {
+	max-width: 460px;
+	margin: 10px 0 8px;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	color: var(--zui-text-strong);
+	text-wrap: balance;
+}
+
+.zui-scope.cev-admin .cev-aos-banner__copy .cev-aos-text {
+	max-width: 600px;
+}
+
+.zui-scope.cev-admin .cev-aos-offer {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-self: center;
+	max-width: 460px;
+	padding: 18px 20px;
+	background: var(--zui-primary-100);
+	border: 1px solid var(--zui-primary-200);
+	border-radius: var(--zui-radius-xl);
+}
+
+.zui-scope.cev-admin .cev-aos-offer__label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: #92400e;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.zui-scope.cev-admin .cev-aos-offer__label::before,
+.zui-scope.cev-admin .cev-aos-chat__name::before {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	background: var(--zui-success);
+	border-radius: 50%;
+}
+
+.zui-scope.cev-admin .cev-aos-offer__label:not(.cev-aos-offer__label--on)::before {
+	background: var(--zui-warning);
+}
+
+.zui-scope.cev-admin .cev-aos-offer__label--on {
+	color: #166534;
+}
+
+/* Coupon line and buttons (banner and bottom cards). */
+.zui-scope.cev-admin .cev-aos-coupon {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
 	font-size: 14px;
-	font-weight: 600;
-	color: #4B4A6B;
+	color: var(--zui-text);
 }
 
-/* The sparks would cover the lead line above the ticket. */
-.zui-scope.cev-admin .cev-aos-offer-lead + .cev-aos-ticket .cev-aos-ticket__sparks {
-	display: none;
+.zui-scope.cev-admin .cev-aos-code {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	font-family: var(--zui-font-mono);
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: #92400e;
+	white-space: nowrap;
+	cursor: pointer;
+	background: #fef3c7;
+	border: 1px dashed #d97706;
+	border-radius: var(--zui-radius-md);
+}
+
+.zui-scope.cev-admin .cev-aos-code:hover {
+	background: #fde68a;
+}
+
+.zui-scope.cev-admin .cev-aos-code:focus-visible,
+.zui-scope.cev-admin .cev-aos-btn:focus-visible {
+	outline: 2px solid var(--zui-primary-400);
+	outline-offset: 2px;
+}
+
+.zui-scope.cev-admin .cev-aos-copied {
+	font-size: 12px;
+	font-weight: 600;
 }
 
 .zui-scope.cev-admin .cev-aos-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 20px;
-}
-
-.zui-scope.cev-admin .cev-aos-actions .cev-aos-cta {
-	margin-top: 0;
-}
-
-.zui-scope.cev-admin .cev-aos-cta--secondary {
-	padding: 13px 27px;
-	color: #4F46E5;
-	background: #FFFFFF;
-	border: 1px solid #C7CCFB;
-	box-shadow: 0 6px 16px rgba(30, 27, 75, 0.08);
-}
-
-.zui-scope.cev-admin .cev-aos-cta--secondary:hover,
-.zui-scope.cev-admin .cev-aos-cta--secondary:focus {
-	color: #FFFFFF;
-	background: #1E1B4B;
-	border-color: #1E1B4B;
-}
-
-/* Illustration. */
-.zui-scope.cev-admin .cev-aos-art {
-	position: relative;
-	height: 440px;
-}
-
-.zui-scope.cev-admin .cev-aos-art__dash {
-	position: absolute;
-	top: 36px;
-	right: 230px;
-	width: 120px;
-	height: 70px;
-	border-top: 3px dashed #818CF8;
-	border-left: 3px dashed #818CF8;
-	border-radius: 40px 0 0 0;
-	opacity: 0.7;
-}
-
-.zui-scope.cev-admin .cev-aos-art__mcp {
-	position: absolute;
-	top: 6px;
-	right: 70px;
-	display: flex;
-	align-items: center;
 	gap: 10px;
-	padding: 12px 20px;
-	font-size: 24px;
-	font-weight: 900;
-	color: #1E1B4B;
-	background: #FFFFFF;
-	border-radius: 18px;
-	box-shadow: 0 12px 28px rgba(30, 27, 75, 0.15);
 }
 
-.zui-scope.cev-admin .cev-aos-art__mcp .zui-icon {
-	color: #4F46E5;
+.zui-scope.cev-admin .cev-aos-btn {
+	flex: none;
+	justify-content: center;
+	padding: 10px 18px;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: nowrap;
+	border: 1px solid var(--zui-primary);
 }
 
-.zui-scope.cev-admin .cev-aos-laptop {
-	position: absolute;
-	top: 80px;
-	right: 10px;
-	width: 430px;
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-primary,
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-primary:hover,
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-primary:focus {
+	color: #fff;
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__screen {
-	height: 270px;
-	padding: 12px;
-	background: #1E1B4B;
-	border-radius: 18px;
-	box-shadow: 0 30px 60px rgba(30, 27, 75, 0.3);
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-secondary,
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-secondary:hover,
+.zui-scope.cev-admin .cev-aos-btn.zui-btn-secondary:focus {
+	color: var(--zui-primary-600);
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__inner {
-	position: relative;
-	height: 100%;
-	background: linear-gradient(160deg, #C7CCFB, #A5AEFA 55%, #818CF8);
-	border-radius: 10px;
+/* How it works. */
+.zui-scope.cev-admin .cev-aos-intro {
+	margin-block-start: 8px;
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__dots {
-	position: absolute;
-	top: 10px;
-	left: 12px;
-	display: flex;
-	gap: 5px;
+.zui-scope.cev-admin .cev-aos-intro .cev-aos-text {
+	max-width: 760px;
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__dots i {
-	width: 7px;
-	height: 7px;
-	background: rgba(255, 255, 255, 0.7);
+.zui-scope.cev-admin .cev-aos-intro__eyebrow {
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: var(--zui-primary-600);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-intro__title {
+	margin: 4px 0 6px;
+	font-size: 21px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--zui-text-strong);
+}
+
+.zui-scope.cev-admin .cev-aos-steps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-card {
+	padding: 22px;
+}
+
+.zui-scope.cev-admin .cev-aos-num {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+	color: #fff;
+	background: var(--zui-primary);
 	border-radius: 50%;
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__base {
-	height: 16px;
-	margin: 0 -26px;
-	background: linear-gradient(180deg, #C7CCFB, #818CF8);
-	border-radius: 0 0 22px 22px;
+.zui-scope.cev-admin .cev-aos-page .cev-aos-card__title {
+	margin: 0 0 6px;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--zui-text-strong);
 }
 
-.zui-scope.cev-admin .cev-aos-laptop__pair {
-	position: absolute;
-	inset: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
+.zui-scope.cev-admin .cev-aos-page .cev-aos-num + .cev-aos-card__title {
+	margin-block-start: 12px;
 }
 
-.zui-scope.cev-admin .cev-aos-tile {
+.zui-scope.cev-admin .cev-aos-page .cev-aos-card__title--lg {
+	font-size: 17px;
+}
+
+/* What it can do, beside the example chat. */
+.zui-scope.cev-admin .cev-aos-main {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 20px;
+}
+
+.zui-scope.cev-admin .cev-aos-list {
 	display: flex;
 	flex-direction: column;
+	gap: 12px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-text + .cev-aos-list {
+	margin-block-start: 16px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-card__title--lg + .cev-aos-list {
+	margin-block-start: 12px;
+}
+
+.zui-scope.cev-admin .cev-aos-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.zui-scope.cev-admin .cev-aos-mark {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+}
+
+.zui-scope.cev-admin .cev-aos-mark--yes {
+	color: #15803d;
+	background: #dcfce7;
+}
+
+.zui-scope.cev-admin .cev-aos-mark--no {
+	color: #c2410c;
+	background: #ffedd5;
+}
+
+.zui-scope.cev-admin .cev-aos-list__text {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
+	gap: 4px 8px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 22px;
+	color: var(--zui-text);
+}
+
+.zui-scope.cev-admin .cev-aos-list__text--plain {
+	font-weight: 400;
+}
+
+/* Tags: the badge component is not loaded on this screen in every build, so the look is set here. */
+.zui-scope.cev-admin .cev-aos-tag {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 2px 8px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--zui-text-soft);
+	white-space: nowrap;
+	background: var(--zui-neutral-bg);
+	border-radius: var(--zui-radius-pill);
+}
+
+.zui-scope.cev-admin .cev-aos-tag--view {
+	color: var(--zui-primary-600);
+	background: var(--zui-primary-50);
+}
+
+.zui-scope.cev-admin .cev-aos-tag--change {
+	color: #92400e;
+	background: #fef3c7;
+}
+
+.zui-scope.cev-admin .cev-aos-line {
+	margin: 20px 0;
+	border: 0;
+	border-block-start: 1px solid var(--zui-border);
+}
+
+.zui-scope.cev-admin .cev-aos-chat {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.zui-scope.cev-admin .cev-aos-chat__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 14px 18px;
+	border-block-end: 1px solid var(--zui-border);
+}
+
+.zui-scope.cev-admin .cev-aos-chat__name {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--zui-text);
+}
+
+.zui-scope.cev-admin .cev-aos-chat__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
 	justify-content: center;
-	gap: 10px;
-	width: 128px;
-	height: 130px;
-	font-size: 18px;
-	font-weight: 800;
-	color: #1E1B4B;
-	background: #FFFFFF;
-	border-radius: 18px;
-	box-shadow: 0 12px 24px rgba(30, 27, 75, 0.18);
+	gap: 12px;
+	padding: 20px 18px;
 }
 
-.zui-scope.cev-admin .cev-aos-tile__icon {
+.zui-scope.cev-admin .cev-aos-page .cev-aos-bubble {
+	align-self: flex-start;
+	max-width: 92%;
+	padding: 10px 14px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--zui-text);
+	background: var(--zui-neutral-bg);
+	border-radius: 12px 12px 12px 4px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-bubble--me {
+	align-self: flex-end;
+	font-weight: 600;
+	color: #fff;
+	background: var(--zui-primary);
+	border-radius: 12px 12px 4px 12px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-rows li {
+	display: flex;
+	justify-content: space-between;
+	gap: 48px;
+	margin-block-start: 6px;
+	padding-block-start: 6px;
+	border-block-start: 1px dashed var(--zui-text-faint);
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-chat__foot {
+	padding: 12px 18px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--zui-text-soft);
+	background: var(--zui-bg);
+	border-block-start: 1px solid var(--zui-border);
+}
+
+/* Three small cards. */
+.zui-scope.cev-admin .cev-aos-cards {
 	display: grid;
-	place-items: center;
-	width: 56px;
-	height: 56px;
-	border-radius: 14px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 20px;
 }
 
-.zui-scope.cev-admin .cev-aos-tile__icon--cev {
-	color: #1E1B4B;
-	background: #EEF0FE;
-}
-
-.zui-scope.cev-admin .cev-aos-tile__icon--aos {
-	color: #FFFFFF;
-	background: #4F46E5;
-}
-
-.zui-scope.cev-admin .cev-aos-laptop__link {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 30px;
-	color: #4F46E5;
-	background: #FFFFFF;
-	border-radius: 999px;
-	box-shadow: 0 6px 14px rgba(30, 27, 75, 0.15);
-}
-
-.zui-scope.cev-admin .cev-aos-robot {
-	position: absolute;
-	top: 120px;
-	left: 0;
-	width: 210px;
-}
-
-/* Feature cards. */
-.zui-scope.cev-admin .cev-aos-features__title {
-	margin: 14px 0 18px;
-	font-size: 27px;
-	font-weight: 900;
-	letter-spacing: -0.01em;
-	color: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-features {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 18px;
-}
-
-.zui-scope.cev-admin .cev-aos-feature {
-	padding: 22px;
-	background: #FFFFFF;
-	border: 1px solid #E0E3FD;
-	border-radius: 16px;
-	box-shadow: 0 4px 14px rgba(30, 27, 75, 0.05);
-}
-
-.zui-scope.cev-admin .cev-aos-feature__top {
+.zui-scope.cev-admin .cev-aos-card--row {
 	display: flex;
 	align-items: flex-start;
 	gap: 14px;
-	margin-bottom: 14px;
 }
 
-.zui-scope.cev-admin .cev-aos-feature__icon {
+.zui-scope.cev-admin .cev-aos-text code {
+	padding: 1px 5px;
+	font-family: var(--zui-font-mono);
+	font-size: 12px;
+	color: var(--zui-text);
+	background: var(--zui-neutral-bg);
+	border-radius: 4px;
+}
+
+/* Free and PRO side by side at the bottom (one wide card when PRO is installed). */
+.zui-scope.cev-admin .cev-aos-plans {
 	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 46px;
-	height: 46px;
-	border-radius: 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
 }
 
-.zui-scope.cev-admin .cev-aos-feature__icon--tint {
-	color: #4F46E5;
-	background: #EEF0FE;
-}
-
-.zui-scope.cev-admin .cev-aos-feature__icon--indigo {
-	color: #818CF8;
-	background: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-feature__icon--periwinkle {
-	color: #FFFFFF;
-	background: #818CF8;
-}
-
-.zui-scope.cev-admin .cev-aos-feature__icon--deep {
-	color: #FFFFFF;
-	background: #4F46E5;
-}
-
-.zui-scope.cev-admin .cev-aos-feature__name {
-	margin: 0;
-	font-size: 16.5px;
-	line-height: 1.3;
-	color: #1E1B4B;
-}
-
-.zui-scope.cev-admin .cev-aos-feature__text {
-	margin: 0;
-	font-size: 14.5px;
-	line-height: 1.55;
-	color: #4B4A6B;
-}
-
-/* How It Works strip. */
-.zui-scope.cev-admin .cev-aos-how {
+.zui-scope.cev-admin .cev-aos-page .cev-aos-plan {
 	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-plan .cev-aos-card__title {
+	margin: 0;
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-plan--pro {
+	border-color: var(--zui-primary);
+	box-shadow: inset 0 0 0 1px var(--zui-primary);
+}
+
+.zui-scope.cev-admin .cev-aos-page .cev-aos-plan--row {
+	flex-flow: row wrap;
 	align-items: center;
-	gap: 22px;
-	margin-top: 26px;
-	padding: 22px 28px;
-	background: #1E1B4B;
-	border-radius: 18px;
+	justify-content: space-between;
+	gap: 16px 24px;
 }
 
-.zui-scope.cev-admin .cev-aos-how__title {
-	margin: 0 12px 0 0;
-	font-size: 24px;
-	font-weight: 900;
-	color: #FFFFFF;
-	white-space: nowrap;
-}
-
-.zui-scope.cev-admin .cev-aos-how__step {
+.zui-scope.cev-admin .cev-aos-plan--row .cev-aos-plan__copy {
 	display: flex;
-	flex: 1;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.zui-scope.cev-admin .cev-aos-plan__head {
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 14px;
+	justify-content: space-between;
+	gap: 4px 16px;
 }
 
-.zui-scope.cev-admin .cev-aos-how__icon {
-	display: grid;
-	flex-shrink: 0;
-	place-items: center;
-	width: 54px;
-	height: 54px;
-	color: #FFFFFF;
-	background: #818CF8;
-	border-radius: 50%;
+/* The buttons of both cards sit on one line, whatever the text length. */
+.zui-scope.cev-admin .cev-aos-plan__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 18px;
+	padding-block-start: 10px;
+	margin-block-start: auto;
 }
 
-.zui-scope.cev-admin .cev-aos-how__text {
-	font-size: 15.5px;
+.zui-scope.cev-admin .cev-aos-plan--row .cev-aos-plan__foot {
+	flex-direction: row-reverse;
+	padding: 0;
+	margin: 0;
+}
+
+.zui-scope.cev-admin .cev-aos-link {
+	font-size: 13px;
 	font-weight: 600;
-	line-height: 1.35;
-	color: #FFFFFF;
+	color: var(--zui-primary-600);
+	white-space: nowrap;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
-.zui-scope.cev-admin .cev-aos-how__arrow {
-	flex-shrink: 0;
-	color: #818CF8;
+.zui-scope.cev-admin .cev-aos-link:hover,
+.zui-scope.cev-admin .cev-aos-link:focus {
+	color: var(--zui-primary-700);
+}
+
+/* On the PRO card the coupon is quiet blue text instead of a yellow tag. */
+.zui-scope.cev-admin .cev-aos-plan .cev-aos-coupon {
+	flex-wrap: nowrap;
+	gap: 0;
+	margin: 0;
+	font-size: 13px;
+}
+
+.zui-scope.cev-admin .cev-aos-plan .cev-aos-code {
+	padding: 2px 6px;
+	margin: -2px -6px -2px 0;
+	color: var(--zui-primary-600);
+	background: transparent;
+	border-color: transparent;
+}
+
+.zui-scope.cev-admin .cev-aos-plan .cev-aos-copied {
+	margin-inline-start: 10px;
+}
+
+.zui-scope.cev-admin .cev-aos-plan .cev-aos-copied:empty {
+	margin: 0;
+}
+
+.zui-scope.cev-admin .cev-aos-plan .cev-aos-code:hover {
+	background: var(--zui-primary-50);
 }
 
 @media (max-width: 1280px) {
-	.zui-scope.cev-admin .cev-aos-hero {
-		grid-template-columns: 1fr;
+	.zui-scope.cev-admin .cev-aos-banner {
+		grid-template-columns: auto minmax(0, 1fr);
 	}
 
-	.zui-scope.cev-admin .cev-aos-art {
-		display: none;
+	.zui-scope.cev-admin .cev-aos-offer {
+		grid-column: 2;
+		justify-self: start;
 	}
 
-	.zui-scope.cev-admin .cev-aos-features {
-		grid-template-columns: repeat(2, 1fr);
+	.zui-scope.cev-admin .cev-aos-steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.zui-scope.cev-admin .cev-aos-how {
-		flex-wrap: wrap;
+	.zui-scope.cev-admin .cev-aos-main {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 	}
+}
 
-	.zui-scope.cev-admin .cev-aos-how__arrow {
-		display: none;
-	}
-
-	.zui-scope.cev-admin .cev-aos-how__title {
-		flex-basis: 100%;
+@media (max-width: 960px) {
+	.zui-scope.cev-admin .cev-aos-main,
+	.zui-scope.cev-admin .cev-aos-cards,
+	.zui-scope.cev-admin .cev-aos-plans {
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
 @media (max-width: 782px) {
-	.zui-scope.cev-admin .cev-aos-page {
-		padding: 8px 14px 24px;
+	.zui-scope.cev-admin .cev-aos-banner,
+	.zui-scope.cev-admin .cev-aos-steps {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.zui-scope.cev-admin .cev-aos-hero {
-		padding: 20px 0;
+	.zui-scope.cev-admin .cev-aos-banner {
+		padding: 20px;
 	}
 
-	.zui-scope.cev-admin .cev-aos-hero__title {
-		font-size: 32px;
+	.zui-scope.cev-admin .cev-aos-plan--row .cev-aos-plan__foot {
+		flex-direction: row;
 	}
 
-	.zui-scope.cev-admin .cev-aos-features {
-		grid-template-columns: 1fr;
+	.zui-scope.cev-admin .cev-aos-offer {
+		grid-column: auto;
+		justify-self: stretch;
+		max-width: none;
 	}
 
-	.zui-scope.cev-admin .cev-aos-ticket__code {
-		padding: 12px 22px 10px;
+	.zui-scope.cev-admin .cev-aos-page .cev-aos-banner__title {
+		font-size: 22px;
 	}
+}
 
-	.zui-scope.cev-admin .cev-aos-ticket__value {
-		font-size: 30px;
-	}
-
-	.zui-scope.cev-admin .cev-aos-ticket__off > span {
-		font-size: 20px;
-	}
+/* Banner from zorem.com under the tabs: same edges as the cards below it. */
+#wpbody .zui-scope.cev-admin .zorem-notice--inside {
+	margin: 24px 24px 0;
 }

@@ -3,7 +3,7 @@ Contributors: zorem,gaurav1092,eranzorem,yashpatel1007
 Tags: email verification, customer verification, otp verification, fake accounts, signup verification
 Requires at least: 5.3
 Tested up to: 7.2
-Stable tag: 2.8.9
+Stable tag: 2.9
 Requires PHP: 7.2
 WC requires at least: 5.0
 WC tested up to: 11.3.2
@@ -129,6 +129,10 @@ Customer Email Verification is built to work smoothly with plugins that follow W
 
 [Full compatibility list →](https://docs.zorem.com/docs/customer-email-verification-pro/compatibility/)
 
+= Works with AI agents =
+
+Connect Claude or ChatGPT with the free [Zorem Agents OS](https://wordpress.org/plugins/zorem-ai-agent-connector/) plugin. Ask which customers are not verified, or check one customer's status. The agent can only read this information, not change it.
+
 = Documentation & Support =
 
 * 📖 [Full documentation and setup guides](https://docs.zorem.com/docs/customer-email-verification-free/)
@@ -251,7 +255,23 @@ The plugin is now listed as "Customer Email Verification for WooCommerce – OTP
 = 2.8.3 =
 Security release. Verification links now use a random code, codes are compared in constant time, and wrong OTP guesses are capped per email address. Upgrading is recommended for all stores.
 
+== External services ==
+
+This plugin connects to zorem.com to show news, offers and important updates from Zorem in your WordPress admin.
+
+* **Getting messages:** about every 12 hours, in the background, the plugin downloads the current list of messages from https://www.zorem.com. The request contains no information about your store. As with any web request, our server sees your server's IP address.
+* **View and dismiss statistics:** only if you opted in to share usage data, the plugin also sends which messages were shown or dismissed and on which day, the plugin version, your site language and an anonymous site ID. Nothing is sent without that opt-in.
+* **Buttons in a message:** when you click one, your browser opens zorem.com, which counts the click and takes you to the page.
+
+You can dismiss most messages. To turn all messages off, add `define( 'ZOREM_DISABLE_NOTICES', true );` to your wp-config.php file.
+
+This service is provided by Zorem: [Terms](https://www.zorem.com/terms-conditions/), [Privacy policy](https://www.zorem.com/privacy-policy/).
+
 == Changelog ==
+
+= 2.9 =
+* Improved – The "Agents OS" tab now makes it clear that the agent can only view verification information and never changes anything.
+* Dev – Added an "External services" section to the readme that explains the connection to zorem.com.
 
 = 2.8.9 =
 * Enhancement – Added AI agent support (WordPress Abilities API, WordPress 6.9+). Six read-only tools let an AI agent connected through Agents OS or MCP check verification status: overview numbers, pending signups, unverified users, a single customer's status, the plugin settings and the verification email. The tools only read data and never change anything. A built-in skill guide shows the agent how to use them. When CEV PRO is active, PRO registers these tools itself.
